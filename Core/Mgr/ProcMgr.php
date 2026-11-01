@@ -309,40 +309,40 @@ class ProcMgr extends Factory
     /**
      * @param int    $idx
      * @param string $content
+     * @param int    $timeout
      *
      * @return void
-     * @throws \Exception
      */
-    public function writeProc(int $idx, string $content): void
+    public function writeProc(int $idx, string $content, int $timeout = 10): void
     {
         $read     = $except = null;
         $written  = 0;
         $content  .= $this->argv_end_char;
         $length   = strlen($content);
-        $deadline = time() + 5;
+        $deadline = time() + $timeout;
 
         while ($written < $length) {
             $result = fwrite($this->proc_stdin[$idx], substr($content, $written));
 
             if (false === $result) {
-                throw new \RuntimeException('Write to pipe #' . $idx . ' failed');
+                throw new \RuntimeException('Broken pipe #' . $idx . ' (' . $written . '/' . $length . ')');
             }
 
             if (0 === $result) {
                 $remain = $deadline - time();
 
-                if ($remain <= 0) {
-                    throw new \RuntimeException('Write to pipe #' . $idx . ' timeout');
+                if (0 >= $remain) {
+                    throw new \RuntimeException('Timeout reached on #' . $idx . ' (' . $written . '/' . $length . ')');
                 }
 
                 $write  = [$this->proc_stdin[$idx]];
                 $select = stream_select($read, $write, $except, $remain);
 
                 if (false === $select) {
-                    throw new \RuntimeException('Pipe #' . $idx . ' select failed');
+                    throw new \RuntimeException('Select failed on #' . $idx . ' (' . $written . '/' . $length . ')');
                 }
                 if (0 === $select) {
-                    throw new \RuntimeException('Write to pipe #' . $idx . ' timeout');
+                    throw new \RuntimeException('Select timeout on #' . $idx . ' (' . $written . '/' . $length . ')');
                 }
 
                 continue;
@@ -352,7 +352,7 @@ class ProcMgr extends Factory
         }
 
         fflush($this->proc_stdin[$idx]);
-        unset($idx, $content, $read, $except, $written, $length, $deadline, $result, $remain, $write, $select);
+        unset($idx, $content, $timeout, $read, $except, $written, $length, $deadline, $result, $remain, $write, $select);
     }
 
     /**
