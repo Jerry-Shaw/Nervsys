@@ -558,9 +558,8 @@ class ProcMgr extends Factory
                 }
             } catch (\Throwable $throwable) {
                 $this->error->exceptionHandler($throwable, false, false);
-                echo $throwable->getMessage() . $this->argv_end_char;
 
-                flush();
+                fwrite(STDOUT, $throwable->getMessage() . $this->argv_end_char);
                 fflush(STDOUT);
 
                 unset($throwable);
@@ -576,9 +575,7 @@ class ProcMgr extends Factory
                 unset($throwable);
             }
 
-            echo json_encode($result, JSON_FORMAT) . $this->argv_end_char;
-
-            flush();
+            fwrite(STDOUT, json_encode($result, JSON_FORMAT) . $this->argv_end_char);
             fflush(STDOUT);
 
             unset($job_line, $job_data, $cmd, $result);
