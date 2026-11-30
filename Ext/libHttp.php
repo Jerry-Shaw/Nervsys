@@ -81,7 +81,7 @@ class libHttp extends Factory
     public function __construct(string $user_agent = '', int $timeout = 60)
     {
         if ('' !== $user_agent) {
-            $this->curl_options[CURLOPT_USERAGENT] = $user_agent;
+            $this->curl_options[\CURLOPT_USERAGENT] = $user_agent;
         }
 
         $this->setTimeout($timeout);
@@ -206,7 +206,7 @@ class libHttp extends Factory
      */
     public function setStreamCallback(callable $callback): static
     {
-        $this->curl_options[CURLOPT_WRITEFUNCTION] = $callback;
+        $this->curl_options[\CURLOPT_WRITEFUNCTION] = $callback;
 
         unset($callback);
         return $this;
@@ -217,7 +217,7 @@ class libHttp extends Factory
      */
     public function removeStreamCallback(): static
     {
-        unset($this->curl_options[CURLOPT_WRITEFUNCTION]);
+        unset($this->curl_options[\CURLOPT_WRITEFUNCTION]);
         return $this;
     }
 
@@ -226,7 +226,7 @@ class libHttp extends Factory
      */
     public function setCookie(string $cookie): static
     {
-        $this->curl_options[CURLOPT_COOKIE] = $cookie;
+        $this->curl_options[\CURLOPT_COOKIE] = $cookie;
 
         unset($cookie);
         return $this;
@@ -237,8 +237,8 @@ class libHttp extends Factory
      */
     public function setHttpMethod(string $http_method): static
     {
-        $this->curl_options[CURLOPT_CUSTOMREQUEST] = $http_method;
-        $this->user_config['http_method']          = $http_method;
+        $this->curl_options[\CURLOPT_CUSTOMREQUEST] = $http_method;
+        $this->user_config['http_method']           = $http_method;
 
         unset($http_method);
         return $this;
@@ -260,7 +260,7 @@ class libHttp extends Factory
      */
     public function setAcceptEncoding(string $accept_encoding): static
     {
-        $this->curl_options[CURLOPT_ENCODING] = $accept_encoding;
+        $this->curl_options[\CURLOPT_ENCODING] = $accept_encoding;
 
         unset($accept_encoding);
         return $this;
@@ -271,10 +271,10 @@ class libHttp extends Factory
      */
     public function setTimeout(int $timeout, int $connect_timeout = 10, int $low_speed_limit = 1, int $low_speed_time = 60): static
     {
-        $this->curl_options[CURLOPT_TIMEOUT]         = $timeout;
-        $this->curl_options[CURLOPT_CONNECTTIMEOUT]  = $connect_timeout;
-        $this->curl_options[CURLOPT_LOW_SPEED_LIMIT] = $low_speed_limit;
-        $this->curl_options[CURLOPT_LOW_SPEED_TIME]  = $low_speed_time;
+        $this->curl_options[\CURLOPT_TIMEOUT]         = $timeout;
+        $this->curl_options[\CURLOPT_CONNECTTIMEOUT]  = $connect_timeout;
+        $this->curl_options[\CURLOPT_LOW_SPEED_LIMIT] = $low_speed_limit;
+        $this->curl_options[\CURLOPT_LOW_SPEED_TIME]  = $low_speed_time;
 
         unset($timeout, $connect_timeout, $low_speed_limit, $low_speed_time);
         return $this;
@@ -285,7 +285,7 @@ class libHttp extends Factory
      */
     public function setReferer(string $referer): static
     {
-        $this->curl_options[CURLOPT_REFERER] = $referer;
+        $this->curl_options[\CURLOPT_REFERER] = $referer;
 
         unset($referer);
         return $this;
@@ -296,7 +296,7 @@ class libHttp extends Factory
      */
     public function setUserAgent(string $user_agent): static
     {
-        $this->curl_options[CURLOPT_USERAGENT] = $user_agent;
+        $this->curl_options[\CURLOPT_USERAGENT] = $user_agent;
 
         unset($user_agent);
         return $this;
@@ -352,7 +352,7 @@ class libHttp extends Factory
      */
     public function setSslVerifyHost(int $ssl_verifyhost): static
     {
-        $this->curl_options[CURLOPT_SSL_VERIFYHOST] = $ssl_verifyhost;
+        $this->curl_options[\CURLOPT_SSL_VERIFYHOST] = $ssl_verifyhost;
 
         unset($ssl_verifyhost);
         return $this;
@@ -363,7 +363,7 @@ class libHttp extends Factory
      */
     public function setSslVerifyPeer(bool $ssl_verifypeer): static
     {
-        $this->curl_options[CURLOPT_SSL_VERIFYPEER] = $ssl_verifypeer;
+        $this->curl_options[\CURLOPT_SSL_VERIFYPEER] = $ssl_verifypeer;
 
         unset($ssl_verifypeer);
         return $this;
@@ -374,8 +374,8 @@ class libHttp extends Factory
      */
     public function setProxy(string $proxy, string $proxy_passwd): static
     {
-        $this->curl_options[CURLOPT_PROXY]        = $proxy;
-        $this->curl_options[CURLOPT_PROXYUSERPWD] = $proxy_passwd;
+        $this->curl_options[\CURLOPT_PROXY]        = $proxy;
+        $this->curl_options[\CURLOPT_PROXYUSERPWD] = $proxy_passwd;
 
         unset($proxy, $proxy_passwd);
         return $this;
@@ -386,7 +386,7 @@ class libHttp extends Factory
      */
     public function withBody(bool $with_body): static
     {
-        $this->curl_options[CURLOPT_NOBODY] = !$with_body;
+        $this->curl_options[\CURLOPT_NOBODY] = !$with_body;
 
         unset($with_body);
         return $this;
@@ -425,7 +425,7 @@ class libHttp extends Factory
         if ('' !== $to_file) {
             $file_handle = fopen($to_file, 'wb');
 
-            $curl_options[CURLOPT_FILE] = $file_handle;
+            $curl_options[\CURLOPT_FILE] = $file_handle;
         }
 
         curl_setopt_array($curl_handle, $curl_options);
@@ -445,7 +445,7 @@ class libHttp extends Factory
         }
 
         // Determine return value
-        if (isset($curl_options[CURLOPT_WRITEFUNCTION])) {
+        if (isset($curl_options[\CURLOPT_WRITEFUNCTION])) {
             $output = '';
         } elseif ('' === $to_file) {
             $output = $this->http_body;
@@ -615,39 +615,39 @@ class libHttp extends Factory
     {
         // Start with mandatory options
         $opt = [
-            CURLOPT_NOSIGNAL       => true,
-            CURLOPT_AUTOREFERER    => true,
-            CURLOPT_COOKIESESSION  => true,
-            CURLOPT_FOLLOWLOCATION => false,
+            \CURLOPT_NOSIGNAL       => true,
+            \CURLOPT_AUTOREFERER    => true,
+            \CURLOPT_COOKIESESSION  => true,
+            \CURLOPT_FOLLOWLOCATION => false,
         ];
 
         // Default User-Agent
         if (isset($request_config['user_agent'])) {
-            $opt[CURLOPT_USERAGENT] = $request_config['user_agent'];
+            $opt[\CURLOPT_USERAGENT] = $request_config['user_agent'];
         }
 
         // Cookie may be set via addCookie (stored in $request_config)
         if (isset($request_config['cookie'])) {
-            $opt[CURLOPT_COOKIE] = $request_config['cookie'];
+            $opt[\CURLOPT_COOKIE] = $request_config['cookie'];
         }
 
         // Max follow redirects handling (requires FOLLOWLOCATION)
         if (isset($request_config['max_follow']) && 0 < $request_config['max_follow']) {
-            $opt[CURLOPT_FOLLOWLOCATION] = true;
-            $opt[CURLOPT_MAXREDIRS]      = $request_config['max_follow'];
+            $opt[\CURLOPT_FOLLOWLOCATION] = true;
+            $opt[\CURLOPT_MAXREDIRS]      = $request_config['max_follow'];
         }
 
         // SSL Options
         if (isset($request_config['ssl_verifyhost'])) {
-            $opt[CURLOPT_SSL_VERIFYHOST] = $request_config['ssl_verifyhost'];
+            $opt[\CURLOPT_SSL_VERIFYHOST] = $request_config['ssl_verifyhost'];
         }
 
         if (isset($request_config['ssl_verifypeer'])) {
-            $opt[CURLOPT_SSL_VERIFYPEER] = $request_config['ssl_verifypeer'];
+            $opt[\CURLOPT_SSL_VERIFYPEER] = $request_config['ssl_verifypeer'];
 
             // Set CA for SSL verify peer (windows only)
             if (true === $request_config['ssl_verifypeer'] && 'Windows' === PHP_OS_FAMILY) {
-                $opt[CURLOPT_SSL_OPTIONS] = CURLSSLOPT_NATIVE_CA;
+                $opt[\CURLOPT_SSL_OPTIONS] = CURLSSLOPT_NATIVE_CA;
             }
         }
 
@@ -658,21 +658,21 @@ class libHttp extends Factory
             }
 
             if (false !== stripos($request_config['http_content_type'], 'urlencoded')) {
-                $opt[CURLOPT_POSTFIELDS] = http_build_query($request_config['data']);
+                $opt[\CURLOPT_POSTFIELDS] = http_build_query($request_config['data']);
             } elseif (false !== stripos($request_config['http_content_type'], 'json')) {
-                $opt[CURLOPT_POSTFIELDS] = json_encode($request_config['data'], JSON_FORMAT);
+                $opt[\CURLOPT_POSTFIELDS] = json_encode($request_config['data'], JSON_FORMAT);
             } elseif (false !== stripos($request_config['http_content_type'], 'xml')) {
-                $opt[CURLOPT_POSTFIELDS] = IOData::new()->toXml($request_config['data']);
+                $opt[\CURLOPT_POSTFIELDS] = IOData::new()->toXml($request_config['data']);
             } else {
-                $opt[CURLOPT_POSTFIELDS] = $request_config['data'];
+                $opt[\CURLOPT_POSTFIELDS] = $request_config['data'];
             }
         }
 
         // Other curl options that come from request_config
-        $opt[CURLOPT_HEADER]        = $with_header;
-        $opt[CURLOPT_HTTPHEADER]    = $request_config['header'];
-        $opt[CURLOPT_PORT]          = $request_config['url_unit']['port'] ?? ('https' === $request_config['url_unit']['scheme'] ? 443 : 80);
-        $opt[CURLOPT_CUSTOMREQUEST] = $request_config['http_method'];
+        $opt[\CURLOPT_HEADER]        = $with_header;
+        $opt[\CURLOPT_HTTPHEADER]    = $request_config['header'];
+        $opt[\CURLOPT_PORT]          = $request_config['url_unit']['port'] ?? ('https' === $request_config['url_unit']['scheme'] ? 443 : 80);
+        $opt[\CURLOPT_CUSTOMREQUEST] = $request_config['http_method'];
 
         // Merge persistent cURL options (int keys) – these have highest priority
         foreach ($curl_options as $key => $value) {
@@ -680,11 +680,11 @@ class libHttp extends Factory
         }
 
         // Handle WRITEFUNCTION vs RETURNTRANSFER
-        if (isset($opt[CURLOPT_WRITEFUNCTION])) {
-            $opt[CURLOPT_HEADER] = false;
-            unset($opt[CURLOPT_RETURNTRANSFER]);
-        } elseif (!isset($opt[CURLOPT_RETURNTRANSFER])) {
-            $opt[CURLOPT_RETURNTRANSFER] = true;
+        if (isset($opt[\CURLOPT_WRITEFUNCTION])) {
+            $opt[\CURLOPT_HEADER] = false;
+            unset($opt[\CURLOPT_RETURNTRANSFER]);
+        } elseif (!isset($opt[\CURLOPT_RETURNTRANSFER])) {
+            $opt[\CURLOPT_RETURNTRANSFER] = true;
         }
 
         unset($request_config, $curl_options, $with_header, $key, $value);
