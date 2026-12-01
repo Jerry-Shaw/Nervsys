@@ -582,15 +582,27 @@ class libOpenAI extends Factory
             foreach ($files as $values) {
                 $this->httpNormal->addFile(...$values);
             }
+
+            unset($values);
         } else {
             $this->httpNormal->setContentType(libHttp::CONTENT_TYPE_JSON);
         }
 
-        $response = $this->httpNormal->fetch($this->api_url . $endpoint);
-        $result   = json_decode($response, true);
+        $response  = $this->httpNormal->fetch($this->api_url . $endpoint);
+        $json_data = json_decode($response, true);
 
-        if (is_array($result)) {
-            $result['status'] = 'success';
+        if (is_array($json_data)) {
+            if (isset($json_data['data'])) {
+                $result = [
+                    'status' => 'success',
+                    'data'   => $json_data['data']
+                ];
+            } else {
+                $result = [
+                    'status' => 'error',
+                    'error'  => $json_data['error'] ?? $json_data,
+                ];
+            }
         } else {
             $result = [
                 'status' => 'error',
@@ -598,7 +610,7 @@ class libOpenAI extends Factory
             ];
         }
 
-        unset($endpoint, $payload, $files, $method, $response);
+        unset($endpoint, $payload, $files, $method, $response, $json_data);
         return $result;
     }
 
