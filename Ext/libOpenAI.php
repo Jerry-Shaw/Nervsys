@@ -300,8 +300,7 @@ class libOpenAI extends Factory
         } else {
             $result = [
                 'status' => 'error',
-                'error'  => 'JSON Decode Failed!',
-                'data'   => $response
+                'error'  => $response
             ];
         }
 
@@ -591,12 +590,11 @@ class libOpenAI extends Factory
         $result   = json_decode($response, true);
 
         if (is_array($result)) {
-            $result['success'] = true;
+            $result['status'] = 'success';
         } else {
             $result = [
-                'success' => false,
-                'error'   => 'JSON Decode Failed!',
-                'data'    => $response
+                'status' => 'error',
+                'error'  => $response
             ];
         }
 
@@ -734,9 +732,8 @@ class libOpenAI extends Factory
                 }
             } else {
                 $this->callStreamCallbacks([
-                    'status'    => 'error',
-                    'message'   => 'JSON Decode Failed!',
-                    'json_data' => $data_line
+                    'status' => 'error',
+                    'error'  => $data_line
                 ], false);
             }
         }
