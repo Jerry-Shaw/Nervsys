@@ -208,7 +208,7 @@ class Darwin
      */
     public function buildBackgroundCmd(string $command): string
     {
-        return 'screen ' . $command . ' >/dev/null 2>&1 &';
+        return 'screen ' . $command . ' &';
     }
 
     /**

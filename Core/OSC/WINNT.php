@@ -283,7 +283,7 @@ class WINNT
      */
     public function buildBackgroundCmd(string $command): string
     {
-        return 'start "" /B ' . $command . ' >nul 2>&1';
+        return 'start "" /B ' . $command;
     }
 
     /**

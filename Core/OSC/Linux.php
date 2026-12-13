@@ -200,7 +200,7 @@ class Linux
      */
     public function buildBackgroundCmd(string $command): string
     {
-        return 'nohup ' . $command . ' >/dev/null 2>&1 &';
+        return 'nohup ' . $command . ' &';
     }
 
     /**
