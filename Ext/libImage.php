@@ -649,11 +649,11 @@ class libImage extends Factory
      *
      * @return \GdImage
      */
-    public function gd_drawRuler(\GdImage $gd_image, int $step = 50, int $margin = 30): \GdImage
+    public function gd_drawRuler(\GdImage $gd_image, int $step = 50, int $margin = 40): \GdImage
     {
         $font       = 2;
         $step       = max(5, $step);
-        $margin     = max(30, $margin);
+        $margin     = max(40, $margin);
         $src_width  = imagesx($gd_image);
         $src_height = imagesy($gd_image);
 
@@ -696,9 +696,9 @@ class libImage extends Factory
      *
      * @return \GdImage
      */
-    public function gd_drawCrosshair(\GdImage $gd_image, int $x, int $y, int $margin = 30, int $label_offset = 0): \GdImage
+    public function gd_drawCrosshair(\GdImage $gd_image, int $x, int $y, int $margin = 40, int $label_offset = 0): \GdImage
     {
-        $margin     = max(30, $margin);
+        $margin     = max(40, $margin);
         $src_width  = imagesx($gd_image);
         $src_height = imagesy($gd_image);
 
