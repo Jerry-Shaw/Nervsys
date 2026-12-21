@@ -639,6 +639,103 @@ class libImage extends Factory
     }
 
     /**
+     * Draw a pixel ruler: white margins around the original image with coordinate
+     * labels, plus a faint grid every $step px. Returned canvas is larger than the
+     * source by 2x $margin on each side; grid coordinates equal original pixels.
+     *
+     * @param \GdImage $gd_image
+     * @param int      $step
+     * @param int      $margin
+     *
+     * @return \GdImage
+     */
+    public function gd_drawRuler(\GdImage $gd_image, int $step = 50, int $margin = 30): \GdImage
+    {
+        $font       = 2;
+        $step       = max(5, $step);
+        $margin     = max(30, $margin);
+        $src_width  = imagesx($gd_image);
+        $src_height = imagesy($gd_image);
+
+        $canvas = $this->createImage($src_width + 2 * $margin, $src_height + 2 * $margin, false, false);
+
+        imagecopy($canvas, $gd_image, $margin, $margin, 0, 0, $src_width, $src_height);
+
+        $grid  = imagecolorallocate($canvas, 0, 0, 255);
+        $label = imagecolorallocate($canvas, 0, 0, 255);
+
+        for ($x = 0; $x <= $src_width; $x += $step) {
+            $text       = (string)$x;
+            $line_x     = $margin + $x;
+            $text_width = imagefontwidth($font) * strlen($text);
+            imageline($canvas, $line_x, $margin, $line_x, $margin + $src_height, $grid);
+            imagestring($canvas, $font, max($line_x - (int)($text_width / 2), 1), $margin - imagefontheight($font) - 2, $text, $label);
+        }
+
+        for ($y = 0; $y <= $src_height; $y += $step) {
+            $text       = (string)$y;
+            $line_y     = $margin + $y;
+            $text_width = imagefontwidth($font) * strlen($text);
+            imageline($canvas, $margin, $line_y, $margin + $src_width, $line_y, $grid);
+            imagestring($canvas, $font, max($margin - $text_width - 2, 1), max($line_y - (int)(imagefontheight($font) / 2), 1), $text, $label);
+        }
+
+        unset($gd_image, $step, $margin, $font, $src_width, $src_height, $grid, $label, $x, $y, $text, $line_x, $line_y, $text_width);
+        return $canvas;
+    }
+
+    /**
+     * Draw a crosshair (vertical + horizontal line) at the given pixel on a copy
+     * of the image, with a small white margin so the lines are visible edge-to-edge.
+     *
+     * @param \GdImage $gd_image
+     * @param int      $x
+     * @param int      $y
+     * @param int      $margin
+     * @param int      $label_offset
+     *
+     * @return \GdImage
+     */
+    public function gd_drawCrosshair(\GdImage $gd_image, int $x, int $y, int $margin = 30, int $label_offset = 0): \GdImage
+    {
+        $margin     = max(30, $margin);
+        $src_width  = imagesx($gd_image);
+        $src_height = imagesy($gd_image);
+
+        $canvas = $this->createImage($src_width + 2 * $margin, $src_height + 2 * $margin, false, false);
+
+        imagecopy($canvas, $gd_image, $margin, $margin, 0, 0, $src_width, $src_height);
+
+        $red = imagecolorallocate($canvas, 255, 0, 0);
+
+        imageline($canvas, $margin + $x, 0, $margin + $x, $src_height + 2 * $margin, $red);
+        imageline($canvas, 0, $margin + $y, $src_width + 2 * $margin, $margin + $y, $red);
+
+        $orig_right  = $label_offset > 0 ? $src_width - $label_offset : $margin + $src_width;
+        $orig_bottom = $label_offset > 0 ? $src_height - $label_offset : $margin + $src_height;
+
+        $font          = 2;
+        $font_width    = imagefontwidth($font);
+        $font_height   = imagefontheight($font);
+        $canvas_width  = imagesx($canvas);
+        $canvas_height = imagesy($canvas);
+
+        $x_label = 'x=' . ($x - $label_offset);
+        $y_label = 'y=' . ($y - $label_offset);
+
+        $x_label_x = min($margin + $x + 2, $canvas_width - $font_width * strlen($x_label) - 1);
+        $x_label_y = min($orig_bottom + 2, $canvas_height - $font_height - 1);
+        $y_label_x = min($orig_right + 2, $canvas_width - $font_width * strlen($y_label) - 1);
+        $y_label_y = min($margin + $y + 2, $canvas_height - $font_height - 1);
+
+        imagestring($canvas, $font, max($x_label_x, 1), max($x_label_y, 1), $x_label, $red);
+        imagestring($canvas, $font, max($y_label_x, 1), max($y_label_y, 1), $y_label, $red);
+
+        unset($gd_image, $x, $y, $margin, $label_offset, $src_width, $src_height, $red, $orig_right, $orig_bottom, $font, $font_width, $font_height, $canvas_width, $canvas_height, $x_label, $y_label, $x_label_x, $x_label_y, $y_label_x, $y_label_y);
+        return $canvas;
+    }
+
+    /**
      * @param \GdImage $gd_image
      * @param \GdImage $gd_watermark
      * @param int      $watermark_width
