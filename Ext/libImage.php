@@ -696,9 +696,9 @@ class libImage extends Factory
      *
      * @return \GdImage
      */
-    public function gd_drawCrosshair(\GdImage $gd_image, int $x, int $y, int $margin = 40, int $label_offset = 0): \GdImage
+    public function gd_drawCrosshair(\GdImage $gd_image, int $x, int $y, int $margin = 50, int $label_offset = 0): \GdImage
     {
-        $margin     = max(40, $margin);
+        $margin     = max(50, $margin);
         $src_width  = imagesx($gd_image);
         $src_height = imagesy($gd_image);
 
